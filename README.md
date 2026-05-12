@@ -204,3 +204,10 @@ For comparison with DehazeNet (Cai et al., 2016) or AOD-Net (Li et al., 2017), o
 ## License
 
 This project is developed for academic and research purposes.
+
+---
+## Author Details
+
+**Pokala Gopi Lakshman**
+- Email: pokala.gopilakshman@gmail.com
+- GitHub: [github.com/pokala-gopi-lakshman](https://github.com/22BCE0585)
