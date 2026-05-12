@@ -210,4 +210,4 @@ This project is developed for academic and research purposes.
 
 **Pokala Gopi Lakshman**
 - Email: pokala.gopilakshman@gmail.com
-- GitHub: [github.com/pokala-gopi-lakshman](https://github.com/22BCE0585)
+- GitHub: [github.com/pokala-gopi-lakshman](https://github.com/ProjectGopi)
