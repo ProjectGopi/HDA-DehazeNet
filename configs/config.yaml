@@ -1,20 +1,40 @@
 experiment:
-  name: HDA_DehazeNet_v1
+  name: HDA_DehazeNet_v2
   seed: 42
 
 data:
-  image_size: 512
+  image_size: 256
   train_split: 0.8
 
 dehaze:
   omega: 0.95
   t_min: 0.1
   patch_size: 15
+  guided_radius: 40
+  guided_eps: 0.001
 
 cnn:
+  # Training
   epochs: 50
-  batch_size: 8
+  batch_size: 16
   learning_rate: 0.0001
+  require_cuda: true
+  mixed_precision: true
+  # Dataset
+  dataset_type: synthetic    # synthetic | reside | ohaze | ihaze
+  data_root: data/synthetic
+  # Loss weights: L = alpha*MSE + beta*SSIM + gamma*Perceptual
+  loss_alpha: 0.5
+  loss_beta: 0.3
+  loss_gamma: 0.2
+  loss_image_delta: 0.2
+  loss_physics_delta: 0.1
+  # Architecture
+  n_residual_encoder: 2
+  n_residual_bottleneck: 4
+  n_residual_decoder: 2
+  output_mode: physics_dual   # residual | physics_dual
+  use_attention: true
 
 detection:
   model: yolov8n.pt
@@ -24,4 +44,7 @@ detection:
 evaluation:
   compute_psnr: true
   compute_ssim: true
+  compute_mse: true
+  compute_brisque: true
+  compute_niqe: true
   compute_map: true

@@ -1,0 +1,232 @@
+[
+    {
+        "id": 0,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 4",
+        "left": 359812,
+        "top": 365760,
+        "width": 20664000,
+        "height": 29556000,
+        "text_snippet": ""
+    },
+    {
+        "id": 1,
+        "type": "TEXT_BOX (17)",
+        "name": "Title 3",
+        "left": 2633472,
+        "top": 365760,
+        "width": 18390340,
+        "height": 1133856,
+        "text_snippet": "Project Title goes here, Containing Strictly fit i"
+    },
+    {
+        "id": 2,
+        "type": "TEXT_BOX (17)",
+        "name": "Text Placeholder 22",
+        "left": 2633472,
+        "top": 1499616,
+        "width": 18390340,
+        "height": 692658,
+        "text_snippet": "School of Computer Science and Engineering \u2013 Winte"
+    },
+    {
+        "id": 3,
+        "type": "TEXT_BOX (17)",
+        "name": "Text Placeholder 68",
+        "left": 10709812,
+        "top": 3095034,
+        "width": 10350000,
+        "height": 13155721,
+        "text_snippet": "Importing / inserting files\u2026 Images such as photog"
+    },
+    {
+        "id": 4,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 2",
+        "left": 413417,
+        "top": 6737576,
+        "width": 3950056,
+        "height": 646331,
+        "text_snippet": "Scope of the Project"
+    },
+    {
+        "id": 5,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 11",
+        "left": 10655812,
+        "top": 2481980,
+        "width": 1519840,
+        "height": 646331,
+        "text_snippet": "Results"
+    },
+    {
+        "id": 6,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 12",
+        "left": 359812,
+        "top": 10298296,
+        "width": 2706895,
+        "height": 646331,
+        "text_snippet": "Methodology"
+    },
+    {
+        "id": 7,
+        "type": "TEXT_BOX (17)",
+        "name": "Content Placeholder 10",
+        "left": 359812,
+        "top": 7410004,
+        "width": 10350000,
+        "height": 2765483,
+        "text_snippet": "Simply highlight this text and replace it by typin"
+    },
+    {
+        "id": 8,
+        "type": "PICTURE (13)",
+        "name": "Picture 2",
+        "left": 470866,
+        "top": 16250755,
+        "width": 4933950,
+        "height": 4933950,
+        "text_snippet": ""
+    },
+    {
+        "id": 9,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 15",
+        "left": 470866,
+        "top": 21184705,
+        "width": 4082084,
+        "height": 1569660,
+        "text_snippet": "Captions to be set in Calibri, italic, between 18 "
+    },
+    {
+        "id": 10,
+        "type": "PICTURE (13)",
+        "name": "Picture 4",
+        "left": 4819650,
+        "top": 21184705,
+        "width": 5890162,
+        "height": 4292056,
+        "text_snippet": ""
+    },
+    {
+        "id": 11,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 18",
+        "left": 5753100,
+        "top": 16250755,
+        "width": 4902712,
+        "height": 2123658,
+        "text_snippet": "Captions to be set in Calibri, italic, between Try"
+    },
+    {
+        "id": 12,
+        "type": "TEXT_BOX (17)",
+        "name": "Text Placeholder 68",
+        "left": 359812,
+        "top": 3092216,
+        "width": 10350000,
+        "height": 1754596,
+        "text_snippet": "The page size of this poster template is A1 (59.4x"
+    },
+    {
+        "id": 13,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 21",
+        "left": 415049,
+        "top": 2481980,
+        "width": 2514919,
+        "height": 646331,
+        "text_snippet": "Introduction"
+    },
+    {
+        "id": 14,
+        "type": "PICTURE (13)",
+        "name": "Picture 6",
+        "left": 10836167,
+        "top": 10290241,
+        "width": 9951578,
+        "height": 5045451,
+        "text_snippet": ""
+    },
+    {
+        "id": 15,
+        "type": "PICTURE (13)",
+        "name": "Picture 8",
+        "left": 10936224,
+        "top": 17000674,
+        "width": 9851521,
+        "height": 5753691,
+        "text_snippet": ""
+    },
+    {
+        "id": 16,
+        "type": "TEXT_BOX (17)",
+        "name": "Text Placeholder 68",
+        "left": 10703962,
+        "top": 23383399,
+        "width": 10350000,
+        "height": 2872913,
+        "text_snippet": "Brief summary of what you discovered based on resu"
+    },
+    {
+        "id": 17,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 27",
+        "left": 10655812,
+        "top": 26266723,
+        "width": 10362150,
+        "height": 2308324,
+        "text_snippet": "References The body text / font size should be bet"
+    },
+    {
+        "id": 18,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 28",
+        "left": 10788168,
+        "top": 22741062,
+        "width": 2233304,
+        "height": 646331,
+        "text_snippet": "Conclusion"
+    },
+    {
+        "id": 19,
+        "type": "PICTURE (13)",
+        "name": "Picture 1",
+        "left": 415402,
+        "top": 419068,
+        "width": 2142948,
+        "height": 2069595,
+        "text_snippet": ""
+    },
+    {
+        "id": 20,
+        "type": "TEXT_BOX (17)",
+        "name": "Text Placeholder 68",
+        "left": 415448,
+        "top": 5626363,
+        "width": 10350000,
+        "height": 1161304,
+        "text_snippet": "Do not make your poster bigger than it is necessar"
+    },
+    {
+        "id": 21,
+        "type": "AUTO_SHAPE (1)",
+        "name": "Rectangle 24",
+        "left": 396948,
+        "top": 4878812,
+        "width": 2246321,
+        "height": 646331,
+        "text_snippet": "Motivation"
+    },
+    {
+        "id": 22,
+        "type": "TEXT_BOX (17)",
+        "name": "TextBox 3",
+        "left": 10836167,
+        "top": 28168600,
+        "width": 9951578,
+        "height": 1077218,
+        "text_snippet": "Student RegNo, Name: Guide Name: Prof."
+    }
+]

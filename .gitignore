@@ -16,10 +16,19 @@ data/raw/detection_set/
 
 # Results
 results/
+temp/
+Report Template_Inhouse/
 
 # Model checkpoints
 models/cnn_refiner/checkpoints/*.pth
+*.pt
+*.zip
 
 # System files
 .DS_Store
 Thumbs.db
+
+# Temporary Scripts & Outputs
+temp_inspect*.py
+temp_output.json
+poster_outputs/

@@ -1,343 +1,206 @@
-Hybrid Physics-Informed Image Dehazing and Object Detection Framework
-Overview
-
-This project presents a hybrid image dehazing framework that integrates:
-
-Classical Dark Channel Prior (DCP)
-
-Spatially varying atmospheric scattering simulation
-
-Residual CNN-based transmission refinement
-
-YOLOv8-based object detection robustness evaluation
-
-Interactive Streamlit demonstration interface
-
-The system combines physics-based atmospheric modeling with deep learning to enhance image restoration quality and improve object detection performance under severe haze conditions.
-
-Problem Statement
-
-Haze significantly degrades:
-
-Image visibility
-
-Structural clarity
-
-Object detection confidence
-
-Downstream perception systems
-
-Traditional dehazing approaches:
-
-Assume uniform atmospheric light
-
-Assume global scattering coefficients
-
-Fail under spatially varying haze
-
-Deep learning approaches:
-
-Require large real-world paired datasets
-
-Lack physical interpretability
-
-May produce unrealistic enhancements
-
-This project proposes a hybrid solution that merges physical modeling with learned residual correction.
-
-Key Contributions
-
-Spatially varying atmospheric haze simulation
-
-Physics-based Dark Channel Prior baseline
-
-Residual CNN for transmission refinement
-
-Multi-image statistical detection evaluation
-
-Robustness study under varying haze intensities
-
-Interactive web-based demonstration system
-
-System Architecture
-
-The overall pipeline follows:
-
-Synthetic haze generation
-
-Classical DCP restoration
-
-Residual CNN refinement
-
-Radiance reconstruction
-
-Object detection evaluation
-
-Architecture Diagram
-
-Atmospheric Scattering Model
-
-The system is based on the atmospheric scattering equation:
-
-I(x) = J(x)t(x) + A(1 − t(x))
-
-Where:
-
-I(x) → Observed hazy image
-
-J(x) → Clean scene radiance
-
-t(x) → Transmission map
-
-A → Atmospheric light
-
-The hybrid model learns a residual correction:
-
-t_refined(x) = t_classical(x) + Δt(x)
-
-Where Δt(x) represents the learned correction from the CNN.
-
-Core Components
-1. Haze Simulation Module
-
-Implements spatially varying atmospheric scattering with:
-
-Random depth map generation
-
-Spatial beta (scattering coefficient) map
-
-Spatial atmospheric light modeling
-
-Illumination variation
-
-Sensor noise simulation
-
-This module enables controlled robustness testing under different haze intensities.
-
-2. Classical Dehazing (Dark Channel Prior)
-
-Pipeline:
-
-Dark channel computation
-
-Atmospheric light estimation
-
-Transmission estimation
-
-Guided filter refinement
-
-Scene radiance recovery
-
-Provides a physics-based baseline restoration method.
-
-3. Hybrid Residual CNN
-
-A lightweight encoder-decoder network that learns a residual correction to the classical transmission map.
-
-Final transmission:
-
-t_refined(x) = t_classical(x) + Δt(x)
-
-Benefits:
-
-Better edge preservation
-
-Improved local consistency
-
-Reduced over-smoothing
-
-Enhanced structural fidelity
-
-4. Detection Evaluation Module
-
-Uses pretrained YOLOv8 to evaluate:
-
-Object count
-
-Average detection confidence
-
-Robustness under haze
-
-Hybrid vs classical improvement
-
-The detector serves as a downstream robustness evaluation tool.
-
-Experimental Results Summary
-
-Under increasing haze intensity:
-
-Detection confidence drops significantly.
-
-Classical DCP partially restores detection performance.
-
-Hybrid residual refinement improves detection robustness.
-
-Hybrid consistently shows confidence gains over classical.
-
-Improvement increases under severe haze conditions.
-
-The framework demonstrates that hybrid dehazing enhances both perceptual quality and detection reliability.
-
-Installation
-1. Clone the Repository
+# Hybrid Physics-Informed Image Dehazing and Object Detection Framework
+
+## Overview
+
+This project presents a hybrid image dehazing framework that combines classical atmospheric physics with deep learning for robust single-image dehazing and downstream object detection evaluation.
+
+**Core Contributions:**
+- **Physics-guided initialization:** Classical Dark Channel Prior (DCP) provides a physically grounded transmission map estimate, removing the need for the network to learn basic physics from scratch.
+- **Residual CNN refinement:** A U-Net with residual blocks learns the correction `Δt(x)` over the DCP baseline — focusing only on what the physics model gets wrong.
+- **Multi-component loss:** `L = α·L_MSE + β·L_SSIM + γ·L_Perceptual` (α=0.5, β=0.3, γ=0.2)
+- **Spatially-varying haze synthesis:** Depth-dependent `β` maps and spatially non-uniform atmospheric light `A(x)` for more realistic training data than homogeneous fog models.
+- **Downstream detection evaluation:** YOLOv8-based detection confidence as an application-level quality metric.
+
+---
+
+## System Architecture
+
+```
+Hazy Image I(x)
+      │
+      ├──► Dark Channel Prior ──► Atmospheric Light A
+      │         │
+      │    Guided Filter
+      │         │
+      │   Classical t(x)  ──────────────────────────────┐
+      │                                                  │
+      └──► [RGB + t_classical] ──► U-Net Refiner ──► Δt(x)
+                                                         │
+                                     t_refined = t_classical + Δt(x)
+                                                         │
+                                   Radiance Recovery: J = (I - A) / t + A
+                                                         │
+                                               Dehazed Image J(x)
+                                                         │
+                                               YOLOv8 Detection
+```
+
+### CNN Architecture: `TransmissionRefiner`
+- **Input:** 4-channel tensor — RGB hazy image + 1-channel DCP transmission map
+- **Output:** 1-channel residual correction `Δt(x)`
+- **Encoder:** 4 levels (4→32→64→128→256 channels), each with 2 residual blocks
+- **Bottleneck:** 256→512 with 4 residual blocks
+- **Decoder:** 4 levels (512→256→128→64→32) with skip connections
+- **Parameters:** ~29M | **FLOPs:** 60.55 GFLOPs | **Inference:** 8.45 ms (118 FPS @ 256×256 on GPU)
+
+---
+
+## Experimental Results
+
+### Quantitative Comparison (Synthetic Test Set, n=20)
+
+| Method | PSNR (dB) ↑ | SSIM ↑ | MSE ↓ |
+|---|---|---|---|
+| Classical DCP | 13.31 | 0.3572 | 0.0546 |
+| DCP w/o Guided Filter | 13.44 | 0.3556 | 0.0533 |
+| Linear Enhancement | 6.75 | 0.3376 | 0.2266 |
+| **Hybrid-CNN (Ours)** | **15.18** | **0.4039** | **0.0352** |
+
+> Hybrid-CNN shows statistically significant gains over Classical DCP: ΔPSNR = +1.87 dB (p < 0.001), ΔSSIM = +0.047 (p < 0.001).
+
+### Statistical Validation (Paired t-test, n=20 images)
+- **DCP vs Hybrid-CNN:** PSNR gain = +1.87 dB, t = -5.49, p < 0.001 ✓
+- **DCP vs Hybrid-CNN:** SSIM gain = +0.047, t = -6.62, p < 0.001 ✓
+- **DCP vs Hybrid-CNN:** MSE reduction = -0.019, t = +4.61, p < 0.001 ✓
+
+### Computational Complexity
+| Metric | Value |
+|---|---|
+| Parameters | 28.99M trainable |
+| FLOPs (256×256) | 60.55 GFLOPs |
+| Inference time | 8.45 ± 0.23 ms |
+| Throughput | 118 FPS |
+| Peak GPU memory | 277 MB |
+
+---
+
+## Project Structure
+
+```text
+HDA-DehazeNet/
+│
+├── configs/
+│   └── config.yaml                    # Master configuration (training, architecture, losses)
+├── data/
+│   ├── generate_synthetic.py          # Spatially-varying haze synthesis script
+│   └── synthetic/                     # Generated training data (hazy / clean / transmission)
+├── evaluation/
+│   ├── metrics.py                     # PSNR, SSIM, MSE, NIQE (piq), LPIPS
+│   ├── compare_methods.py             # Quantitative comparison across baseline methods
+│   ├── ablation_study.py              # Ablation evaluation (requires pre-trained per-config checkpoints)
+│   ├── run_ablation_training.py       # Trains dedicated checkpoint per ablation variant
+│   ├── statistical_tests.py           # Paired t-tests + 95% confidence intervals
+│   └── complexity_analysis.py         # FLOPs, parameters, inference time, memory
+├── models/
+│   ├── classical/                     # DCP physics modules (dark channel, guided filter, etc.)
+│   ├── cnn_refiner/
+│   │   ├── model.py                   # TransmissionRefiner — U-Net with residual blocks
+│   │   ├── losses.py                  # CombinedLoss (MSE + SSIM + Perceptual/VGG16)
+│   │   ├── dataset.py                 # Multi-format loader (synthetic, RESIDE, O-HAZE, I-HAZE)
+│   │   ├── train.py                   # Config-driven training loop
+│   │   └── inference.py               # Production inference wrapper
+│   ├── detection/                     # YOLOv8 wrapper
+│   └── synthetic/                     # Spatial haze generation logic
+├── results/
+│   ├── metrics/                       # JSON/CSV/TXT evaluation outputs
+│   └── plots/                         # Training curves, comparison charts, ablation plots
+├── app.py                             # Streamlit interactive demo
+└── requirements.txt
+```
+
+---
+
+## Installation
+
+### 1. Clone the Repository
+```bash
 git clone https://github.com/22BCE0585/Hybrid-Dehazing-Detection.git
 cd Hybrid-Dehazing-Detection
-2. Create Virtual Environment (Recommended)
+```
 
-Windows
-
+### 2. Create Virtual Environment
+**Windows:**
+```bash
 python -m venv venv
 venv\Scripts\activate
-
-Linux / Mac
-
+```
+**Linux / Mac:**
+```bash
 python3 -m venv venv
 source venv/bin/activate
-3. Install Dependencies
+```
+
+### 3. Install Dependencies
+```bash
 pip install -r requirements.txt
+```
 
-Running the Project
-Multi-Image Detection Evaluation
+---
 
-Run:
+## Running the Project
 
-python main.py
+### 1. Generate Training Data
+```bash
+python data/generate_synthetic.py --n_samples 500 --source_dir data/raw/clean
+```
 
-This performs:
+### 2. Train the Full Model
+All parameters are configurable in `configs/config.yaml`.
+```bash
+python models/cnn_refiner/train.py
+```
 
-Synthetic haze generation
+### 3. Train Ablation Variants (Required for valid ablation study)
+```bash
+python evaluation/run_ablation_training.py
+```
 
-Classical Dark Channel Prior restoration
+### 4. Run Evaluations
+```bash
+# Comparative analysis
+python evaluation/compare_methods.py
 
-Hybrid residual CNN refinement
+# Ablation study (after training ablation variants)
+python evaluation/ablation_study.py
 
-YOLO-based object detection evaluation
+# Statistical validation (paired t-tests + 95% CI)
+python evaluation/statistical_tests.py
 
-Statistical confidence analysis
+# Model complexity analysis
+python evaluation/complexity_analysis.py
+```
 
-The script processes multiple images and prints average detection confidence results.
-
-Run Interactive Web Application
+### 5. Interactive Demo
+```bash
 streamlit run app.py
+```
 
-The web interface allows:
+---
 
-Uploading an image
+## Datasets Supported
 
-Adjusting haze intensity
+| Dataset | Type | Format | Notes |
+|---|---|---|---|
+| Synthetic (custom) | Synthetic | `hazy/`, `clean/`, `transmission/` | Generated via `data/generate_synthetic.py` |
+| RESIDE-ITS/OTS | Synthetic | `hazy/`, `clear/` | Standard indoor/outdoor benchmark |
+| O-HAZE | Real | `hazy/`, `GT/` | Outdoor real haze benchmark |
+| I-HAZE | Real | `hazy/`, `GT/` | Indoor real haze benchmark |
 
-Viewing classical vs hybrid comparison
+Set `dataset_type` in `configs/config.yaml` to switch.
 
-Interactive before/after slider
+---
 
-Transmission map visualization
+## Notes on Baselines
 
-Detection confidence analysis
+The comparison script (`evaluation/compare_methods.py`) includes:
+- **DCP** — Classical Dark Channel Prior with Guided Filter (He et al., 2009)
+- **DCP-NoGF** — DCP without Guided Filter (simplified variant, not DehazeNet)
+- **LinearEnhance** — Simple global luminance scaling baseline
 
-Optional PSNR / SSIM computation (if ground truth provided)
+For comparison with DehazeNet (Cai et al., 2016) or AOD-Net (Li et al., 2017), obtain their respective pre-trained weights and integrate using the method wrapper format in `compare_methods.py`.
 
-Downloading hybrid output
+---
 
-Evaluation Metrics
-Image Quality Metrics
-
-PSNR (Peak Signal-to-Noise Ratio)
-
-SSIM (Structural Similarity Index)
-
-Detection Metrics
-
-Average detection confidence
-
-Hybrid vs Classical confidence gain
-
-Robustness under varying haze intensity
-
-Project Structure
-Hybrid-Dehazing-Detection/
-│
-├── app.py                     # Streamlit demo interface
-├── main.py                    # Multi-image evaluation pipeline
-├── architecture.png           # System architecture diagram
-├── requirements.txt
-├── README.md
-├── .gitignore
-│
-├── models/
-│   ├── classical/             # Dark Channel Prior implementation
-│   ├── cnn_refiner/           # Residual CNN model
-│   ├── synthetic/             # Haze simulation module
-│   └── detection/             # YOLO detection wrapper
-│
-├── evaluation/                # Metrics computation
-│
-├── data/
-│   └── raw/                   # Sample input images (optional)
-│
-└── results/                   # Generated outputs (ignored in Git)
-Technical Highlights
-
-Physics-informed atmospheric modeling
-
-Residual learning for transmission correction
-
-Lightweight encoder-decoder CNN
-
-Spatial haze simulation
-
-Detection robustness evaluation
-
-Modular and reproducible architecture
-
-Why Hybrid Works
-
-Classical DCP assumes:
-
-Global atmospheric light
-
-Uniform haze distribution
-
-Under severe or spatially varying haze, these assumptions break.
-
-The hybrid model:
-
-Learns residual correction
-
-Preserves structural consistency
-
-Maintains detector compatibility
-
-Reduces over-enhancement artifacts
-
-Limitations
-
-Synthetic haze may not perfectly match real-world atmospheric conditions
-
-Extremely severe haze can still degrade detection performance
-
-CNN was trained primarily on synthetic data
-
-Future Improvements
-
-Training on real-world haze datasets
-
-Domain adaptation techniques
-
-End-to-end joint dehazing-detection training
-
-Lightweight mobile deployment
-
-Edge-device optimization
-
-Real-time video integration
-
-Author
-
-Your Name
-Final Year Project
-Computer Science / Artificial Intelligence
-
-License
+## License
 
 This project is developed for academic and research purposes.
-It may be adapted for educational or research use.
